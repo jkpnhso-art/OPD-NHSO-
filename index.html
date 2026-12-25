@@ -1291,17 +1291,18 @@
         return false;
       }
       updateCloudIndicator('syncing', 'กำลังส่งข้อมูลขึ้น Google Sheets...');
+      const payloadStr = JSON.stringify({
+        action: 'save_all',
+        records: state.records,
+        payables: state.payables,
+        letters: state.letters
+      });
       try {
         const res = await fetch(cfg.url, {
           method: 'POST',
           redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'save_all',
-            records: state.records,
-            payables: state.payables,
-            letters: state.letters
-          })
+          headers: { 'Content-Type': 'text/plain' },
+          body: payloadStr
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
@@ -1311,9 +1312,31 @@
         if (!silent) showToast('ส่งข้อมูลขึ้น Google Sheets เรียบร้อยแล้ว');
         return true;
       } catch (err) {
-        updateCloudIndicator('err', 'ซิงค์ไม่สำเร็จ (ข้อมูลยังถูกบันทึกในเครื่องแล้ว)');
-        if (!silent) showToast('ซิงค์ขึ้น Sheet ไม่สำเร็จ ข้อมูลยังบันทึกไว้ในเครื่องนี้ครับ');
-        return false;
+        // Fallback for Google Apps Script 302 CORS redirect quirk on POST
+        try {
+          await fetch(cfg.url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: payloadStr
+          });
+          await new Promise(r => setTimeout(r, 1500));
+          const verifyUrl = cfg.url + (cfg.url.includes('?') ? '&' : '?') + 't=' + Date.now();
+          const vRes = await fetch(verifyUrl, { method: 'GET', redirect: 'follow' });
+          const vData = await vRes.json();
+          if (vData && vData.ok && Array.isArray(vData.records) && vData.records.length > 0) {
+            const tStr = new Date().toLocaleTimeString('th-TH');
+            updateCloudIndicator('ok', `เชื่อมต่อแล้ว • ซิงค์และตรวจสอบแล้วเมื่อ ${tStr} (${vData.records.length} รายการ)`);
+            if (!silent) showToast(`ส่งข้อมูลขึ้น Google Sheets สำเร็จ (${vData.records.length} รายการ)`);
+            return true;
+          }
+          throw new Error(vData && vData.error ? vData.error : 'ไม่พบข้อมูลที่บันทึกบน Sheet');
+        } catch (err2) {
+          const msg = (err2 && err2.message) ? err2.message : ((err && err.message) ? err.message : 'ไม่ทราบสาเหตุ');
+          updateCloudIndicator('err', `ซิงค์ไม่สำเร็จ: ${msg}`);
+          if (!silent) showToast('ซิงค์ขึ้น Sheet ไม่สำเร็จ: ' + msg);
+          return false;
+        }
       }
     }
 
