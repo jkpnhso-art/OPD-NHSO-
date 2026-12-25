@@ -161,6 +161,10 @@
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 no-print">
+        <button id="btnOpenCloud" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition" title="ตั้งค่าการเชื่อมฐานข้อมูลกลาง Google Sheets">
+          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span>ฐานข้อมูลกลาง</span>
+        </button>
         <button id="btnAddRecord" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-500 hover:bg-teal-600 text-white text-sm font-medium transition shadow-sm">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>เพิ่ม/บันทึกรายการ</span>
@@ -1024,6 +1028,51 @@
     </div>
   </div>
 
+  <!-- Cloud Sync Modal (Google Sheets + Apps Script) -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-[#0f2942] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5 text-teal-300"></i>
+          <h3 class="font-bold text-base">เชื่อมฐานข้อมูลกลาง (Google Sheets)</h3>
+        </div>
+        <button id="btnCloseCloudModal" type="button" class="text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <div id="cloudStatusBanner" class="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-600 flex items-center gap-2">
+          <span id="cloudBannerDot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+          <span id="cloudStatusText">ยังไม่ได้เชื่อมต่อ (ข้อมูลเก็บเฉพาะในเครื่องนี้)</span>
+        </div>
+        <div>
+          <label for="cloudUrlInput" class="block text-xs font-medium text-slate-700 mb-1">Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
+          <input id="cloudUrlInput" type="url" placeholder="https://script.google.com/macros/s/..../exec" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <p class="text-[11px] text-slate-500 mt-1">ระบบรองรับเฉพาะลิงก์ HTTPS จาก <code>script.google.com</code> และไม่ส่งข้อมูลส่วนบุคคลผู้ป่วย</p>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+          <input id="cloudAutoSync" type="checkbox" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+          <span>ซิงค์ขึ้น Google Sheets อัตโนมัติทุกครั้งที่กดบันทึกข้อมูล</span>
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button id="btnCloudSaveUrl" type="button" class="px-3.5 py-2 rounded-lg bg-[#0f2942] hover:bg-slate-800 text-white text-xs font-medium">บันทึกลิงก์การเชื่อมต่อ</button>
+          <button id="btnCloudDisconnect" type="button" class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-medium">ยกเลิกการเชื่อมต่อ</button>
+          <button id="btnCloudPull" type="button" class="px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="download-cloud" class="w-4 h-4"></i>
+            <span>ดึงข้อมูลล่าสุดลงเครื่อง</span>
+          </button>
+          <button id="btnCloudPush" type="button" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            <span>ส่งข้อมูลทั้งหมดขึ้น Sheet</span>
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          * เมื่อเชื่อมต่อครั้งแรก ให้กด <strong>"ส่งข้อมูลทั้งหมดขึ้น Sheet"</strong> เพื่ออัปโหลดข้อมูลตั้งต้น (ปี 67–75) เข้าฐานข้อมูลกลาง จากนั้นเมื่อเปิดจากเครื่องอื่นให้ใส่ลิงก์เดียวกันแล้วกด <strong>"ดึงข้อมูลล่าสุดลงเครื่อง"</strong> ครับ
+        </p>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-sm shadow-lg items-center gap-2 no-print">
     <i data-lucide="check-circle" class="w-4 h-4 text-teal-400 shrink-0"></i>
@@ -1037,6 +1086,8 @@
     const STORAGE_KEY = 'fch_prachin_opd_billing_v1';
     const LETTERS_STORAGE_KEY = 'fch_prachin_opd_letters_v1';
     const PAYABLES_STORAGE_KEY = 'fch_prachin_opd_payables_v1';
+    const CLOUD_CFG_KEY = 'fch_prachin_cloud_cfg_v1';
+    const DEFAULT_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbx4GkM-ogcZMkk5G80O-HmkExI2ZTBkoYLq2RVq4-5rUgBru7ZuWFJ0VUpWE71emPXtYg/exec';
     const PAYABLE_HOSPITALS = [
       'รพ.เจ้าพระยาอภัยฯ',
       'รพ.กบินทร์บุรี',
@@ -1161,12 +1212,140 @@
       return [];
     }
 
+
+    function loadCloudConfig() {
+      try {
+        const s = localStorage.getItem(CLOUD_CFG_KEY);
+        if (s) {
+          const cfg = JSON.parse(s);
+          return { url: String(cfg.url || DEFAULT_CLOUD_URL).trim(), autoSync: cfg.autoSync !== false };
+        }
+      } catch (e) {}
+      return { url: DEFAULT_CLOUD_URL, autoSync: true };
+    }
+
+    function saveCloudConfig(cfg) {
+      try {
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    function isValidGasUrl(url) {
+      return typeof url === 'string' && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/.test(url.trim());
+    }
+
+    function updateCloudIndicator(mode, msg) {
+      const dot = document.getElementById('cloudStatusDot');
+      const bDot = document.getElementById('cloudBannerDot');
+      const text = document.getElementById('cloudStatusText');
+      if (!dot || !bDot || !text) return;
+      const clsMap = {
+        off: 'bg-slate-400',
+        syncing: 'bg-amber-400',
+        ok: 'bg-emerald-400',
+        err: 'bg-rose-400'
+      };
+      const c = clsMap[mode] || 'bg-slate-400';
+      dot.className = `w-2 h-2 rounded-full ${c}`;
+      bDot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${c}`;
+      text.textContent = msg;
+    }
+
+    async function cloudPullData(silent = false) {
+      const cfg = loadCloudConfig();
+      if (!isValidGasUrl(cfg.url)) {
+        if (!silent) showToast('กรุณากรอก Google Apps Script URL ที่ลงท้ายด้วย /exec');
+        return false;
+      }
+      updateCloudIndicator('syncing', 'กำลังดึงข้อมูลล่าสุดจาก Google Sheets...');
+      try {
+        const res = await fetch(cfg.url, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error(data && data.error ? data.error : 'รูปแบบข้อมูลไม่ถูกต้อง');
+        if (Array.isArray(data.records) && data.records.length > 0) state.records = data.records;
+        if (Array.isArray(data.payables)) state.payables = data.payables;
+        if (Array.isArray(data.letters)) state.letters = data.letters;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+          localStorage.setItem(PAYABLES_STORAGE_KEY, JSON.stringify(state.payables));
+          localStorage.setItem(LETTERS_STORAGE_KEY, JSON.stringify(state.letters));
+        } catch (e) {}
+        renderAll();
+        const tStr = new Date().toLocaleTimeString('th-TH');
+        updateCloudIndicator('ok', `เชื่อมต่อแล้ว • ดึงข้อมูลล่าสุดเมื่อ ${tStr}`);
+        if (!silent) showToast('ดึงข้อมูลล่าสุดจาก Google Sheets เรียบร้อยแล้ว');
+        return true;
+      } catch (err) {
+        updateCloudIndicator('err', 'ไม่สามารถเชื่อมต่อ Google Sheets ได้ (ใช้งานข้อมูลในเครื่องต่อได้)');
+        if (!silent) showToast('ดึงข้อมูลไม่สำเร็จ กรุณาตรวจสอบ URL และสิทธิ์การเข้าถึง (Anyone)');
+        return false;
+      }
+    }
+
+    async function cloudPushData(silent = false) {
+      const cfg = loadCloudConfig();
+      if (!isValidGasUrl(cfg.url)) {
+        if (!silent) showToast('กรุณากรอก Google Apps Script URL ที่ลงท้ายด้วย /exec');
+        return false;
+      }
+      updateCloudIndicator('syncing', 'กำลังส่งข้อมูลขึ้น Google Sheets...');
+      try {
+        const res = await fetch(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'save_all',
+            records: state.records,
+            payables: state.payables,
+            letters: state.letters
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error(data && data.error ? data.error : 'บันทึกไม่สำเร็จ');
+        const tStr = new Date().toLocaleTimeString('th-TH');
+        updateCloudIndicator('ok', `เชื่อมต่อแล้ว • ซิงค์ล่าสุดเมื่อ ${tStr}`);
+        if (!silent) showToast('ส่งข้อมูลขึ้น Google Sheets เรียบร้อยแล้ว');
+        return true;
+      } catch (err) {
+        updateCloudIndicator('err', 'ซิงค์ไม่สำเร็จ (ข้อมูลยังถูกบันทึกในเครื่องแล้ว)');
+        if (!silent) showToast('ซิงค์ขึ้น Sheet ไม่สำเร็จ ข้อมูลยังบันทึกไว้ในเครื่องนี้ครับ');
+        return false;
+      }
+    }
+
+    let _autoSyncTimer = null;
+    function scheduleAutoSync() {
+      const cfg = loadCloudConfig();
+      if (!cfg.autoSync || !isValidGasUrl(cfg.url)) return;
+      clearTimeout(_autoSyncTimer);
+      _autoSyncTimer = setTimeout(() => { cloudPushData(true); }, 600);
+    }
+
+    function openCloudModal() {
+      const cfg = loadCloudConfig();
+      document.getElementById('cloudUrlInput').value = cfg.url;
+      document.getElementById('cloudAutoSync').checked = cfg.autoSync;
+      const modal = document.getElementById('cloudModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeCloudModal() {
+      const modal = document.getElementById('cloudModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function savePayables() {
       try {
         localStorage.setItem(PAYABLES_STORAGE_KEY, JSON.stringify(state.payables));
         document.getElementById('lastUpdatedText').textContent =
           'บันทึกล่าสุดในเบราว์เซอร์: ' + new Date().toLocaleTimeString('th-TH');
       } catch (e) {}
+      scheduleAutoSync();
     }
 
     function saveLetters() {
@@ -1175,6 +1354,7 @@
         document.getElementById('lastUpdatedText').textContent =
           'บันทึกล่าสุดในเบราว์เซอร์: ' + new Date().toLocaleTimeString('th-TH');
       } catch (e) {}
+      scheduleAutoSync();
     }
 
     function saveRecords() {
@@ -1183,6 +1363,7 @@
         document.getElementById('lastUpdatedText').textContent =
           'บันทึกล่าสุดในเบราว์เซอร์: ' + new Date().toLocaleTimeString('th-TH');
       } catch (e) {}
+      scheduleAutoSync();
     }
 
     function fmtMoney(v) {
@@ -2349,6 +2530,27 @@
       });
 
       // Header Actions
+      document.getElementById('btnOpenCloud').addEventListener('click', openCloudModal);
+      document.getElementById('btnCloseCloudModal').addEventListener('click', closeCloudModal);
+      document.getElementById('btnCloudSaveUrl').addEventListener('click', () => {
+        const url = document.getElementById('cloudUrlInput').value.trim();
+        const autoSync = document.getElementById('cloudAutoSync').checked;
+        if (!isValidGasUrl(url)) {
+          showToast('รูปแบบ URL ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec');
+          return;
+        }
+        saveCloudConfig({ url, autoSync });
+        updateCloudIndicator('ok', 'บันทึกลิงก์แล้ว กด "ดึงข้อมูลล่าสุด" หรือ "ส่งข้อมูลทั้งหมดขึ้น Sheet" ได้เลย');
+        showToast('บันทึกลิงก์ฐานข้อมูลกลางเรียบร้อยแล้ว');
+      });
+      document.getElementById('btnCloudDisconnect').addEventListener('click', () => {
+        saveCloudConfig({ url: '', autoSync: false });
+        document.getElementById('cloudUrlInput').value = '';
+        updateCloudIndicator('off', 'ยกเลิกการเชื่อมต่อแล้ว (ใช้งานข้อมูลเฉพาะในเครื่องนี้)');
+        showToast('ยกเลิกการเชื่อมต่อฐานข้อมูลกลางแล้ว');
+      });
+      document.getElementById('btnCloudPull').addEventListener('click', () => cloudPullData(false));
+      document.getElementById('btnCloudPush').addEventListener('click', () => cloudPushData(false));
       document.getElementById('btnAddRecord').addEventListener('click', () => openEditModal(null));
       document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
       document.getElementById('btnBackupJson').addEventListener('click', backupJson);
@@ -2672,6 +2874,11 @@
       bindEvents();
       renderAgingTab();
       renderAll();
+      const initCfg = loadCloudConfig();
+      if (isValidGasUrl(initCfg.url)) {
+        updateCloudIndicator('ok', 'เชื่อมต่อฐานข้อมูลกลางแล้ว (กำลังซิงค์ล่าสุด...)');
+        cloudPullData(true);
+      }
       if (window.lucide) lucide.createIcons();
     });
   </script>
