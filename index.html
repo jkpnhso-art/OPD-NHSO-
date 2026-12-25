@@ -1259,7 +1259,8 @@
       }
       updateCloudIndicator('syncing', 'กำลังดึงข้อมูลล่าสุดจาก Google Sheets...');
       try {
-        const res = await fetch(cfg.url, { method: 'GET', cache: 'no-store' });
+        const pullUrl = cfg.url + (cfg.url.includes('?') ? '&' : '?') + 't=' + Date.now();
+        const res = await fetch(pullUrl, { method: 'GET', redirect: 'follow' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (!data || !data.ok) throw new Error(data && data.error ? data.error : 'รูปแบบข้อมูลไม่ถูกต้อง');
@@ -1277,7 +1278,7 @@
         if (!silent) showToast('ดึงข้อมูลล่าสุดจาก Google Sheets เรียบร้อยแล้ว');
         return true;
       } catch (err) {
-        updateCloudIndicator('err', 'ไม่สามารถเชื่อมต่อ Google Sheets ได้ (ใช้งานข้อมูลในเครื่องต่อได้)');
+        updateCloudIndicator('err', 'ไม่สามารถเชื่อมต่อ Google Sheets ได้ (' + (err && err.message ? err.message : 'ตรวจสอบสิทธิ์ Anyone') + ')');
         if (!silent) showToast('ดึงข้อมูลไม่สำเร็จ กรุณาตรวจสอบ URL และสิทธิ์การเข้าถึง (Anyone)');
         return false;
       }
@@ -1293,6 +1294,7 @@
       try {
         const res = await fetch(cfg.url, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'save_all',
